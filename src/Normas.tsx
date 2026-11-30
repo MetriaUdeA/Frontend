@@ -21,11 +21,11 @@ export function Normas({ idioma }: { idioma: Idioma }) {
   return <section className="tarjeta informacion"><h2>{t.titulo}</h2>
     {!datos || datos.idioma !== idioma ? <p role="status">{t.cargando}</p>
       : !datos.catalogo ? <p role="alert" className="texto-error">{t.error}</p> : <>
-        <p>{t.nota}</p>
-        <p>{t.revisado}: {datos.catalogo.fechaRevision} · <a href={datos.catalogo.fuente} target="_blank" rel="noreferrer">{t.fuente}</a></p>
-        <ul className="lista-informacion">{datos.catalogo.entradas.map((norma) => <li key={norma.titulo}>
+        <p className="informacion__nota">{t.nota}</p>
+        <p className="informacion__fuente">{t.revisado}: {datos.catalogo.fechaRevision} · <a href={datos.catalogo.fuente} target="_blank" rel="noreferrer">{t.fuente}</a></p>
+        <ul className="lista-informacion lista-informacion--tarjetas normas-lista">{datos.catalogo.entradas.map((norma) => <li key={norma.titulo}>
           <strong>{norma.titulo}</strong><p>{norma.detalle}</p>
-          {norma.consecuencia && <p><strong>{t.consecuencia}:</strong> {norma.consecuencia}</p>}
+          {norma.consecuencia && <p className="norma__consecuencia"><strong>{t.consecuencia}:</strong> {norma.consecuencia}</p>}
         </li>)}</ul>
       </>}
   </section>

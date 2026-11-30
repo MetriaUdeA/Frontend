@@ -24,6 +24,7 @@
   --icon-size: 24px; --icon-small: 20px; --brand-size: 1.625rem;
   --line-width: 2px; --focus-width: 3px; --node-size: 12px; --node-large: 18px;
   --transition-time: .2s; --illustration-width: 300px; --illustration-height: 120px;
+  --hero-image-height: 320px; --map-desktop-height: 600px;
 }
 
 * { box-sizing: border-box; }
@@ -98,7 +99,6 @@ h2 { font-size: var(--font-h2); line-height: 1.25; letter-spacing: -.025em; }
 .sugerencia:last-child { border-bottom: 0; }
 .sugerencia:hover, .sugerencia.activa { background: var(--color-primary-light); }
 .sugerencia small { color: var(--color-text-muted); font-size: var(--font-small); }
-.privacidad { margin-top: var(--space-4); color: var(--color-text-muted); font-size: var(--font-small); }
 .resumen { display: flex; gap: var(--space-2); align-items: flex-start; margin-top: var(--space-4); padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-bg-alt); color: var(--color-text-muted); font-size: var(--font-small); }
 .resumen--listo { background: var(--color-primary-light); color: var(--color-text); }
 .resumen--listo strong { color: var(--color-primary-dark); }
@@ -123,3 +123,86 @@ h2 { font-size: var(--font-h2); line-height: 1.25; letter-spacing: -.025em; }
 }
 @media (min-width: 1024px) { .diagrama { display: flex; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; } }
+
+/* Navegación y estructura general */
+#root { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; min-width: 0; }
+.cabecera__contenido { flex-wrap: wrap; padding-block: var(--space-3); }
+.cabecera__derecha { margin-left: auto; }
+.navegacion-secciones { order: 3; width: 100%; padding: 0; gap: var(--space-1); }
+.navegacion-secciones button { border-color: transparent; font-size: var(--font-small); font-weight: 600; }
+.navegacion-secciones button:hover { background: var(--color-bg-alt); }
+.navegacion-secciones button[aria-pressed="true"] { border-color: var(--color-primary-dark); }
+.pie { background: var(--color-text); color: var(--color-bg); }
+.pie strong { color: var(--color-bg); font-family: var(--font-heading); }
+
+/* Hero y planeador */
+.intro { padding-block: var(--space-5); }
+.intro__texto { max-width: 650px; }
+.hero-foto { width: min(46%, 520px); flex-shrink: 0; margin: 0; }
+.hero-foto img { display: block; width: 100%; height: var(--hero-image-height); object-fit: cover; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+.hero-foto figcaption { margin-top: var(--space-1); color: var(--color-text-muted); font-size: var(--font-caption); }
+.hero-foto a { color: inherit; }
+.zona-formulario { padding-block: var(--space-4) var(--space-7); }
+.planeador { display: grid; gap: var(--space-4); align-items: start; }
+.planeador__panel { width: 100%; max-width: none; margin: 0; }
+.planeador__panel .campos { grid-template-columns: 1fr; }
+.planeador__mapa { min-width: 0; min-height: 360px; position: relative; overflow: hidden; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+.mapa-vacio { min-height: 360px; display: grid; place-content: center; justify-items: center; gap: var(--space-3); padding: var(--space-5); text-align: center; color: var(--color-text-muted); background: var(--color-primary-light); }
+.mapa-vacio h2 { color: var(--color-text); font-size: 1.25rem; }
+.mapa-vacio__icono { display: grid; place-items: center; width: 56px; height: 56px; color: var(--color-primary-dark); background: var(--color-bg); border-radius: 50%; }
+.mapa-panel__contenido { min-height: 360px; }
+.mapa-panel__contenido > section { min-height: inherit; }
+.mapa-panel__contenido [role="status"] { padding: var(--space-4); }
+.mapa-recorrido { min-height: 360px; border-radius: 0; }
+.enlace-mapa { display: inline-block; margin-top: var(--space-3); color: var(--color-primary-dark); font-weight: 600; }
+
+/* Opciones, pasos y seguimiento */
+.boton-principal { padding: var(--space-3); border: 1px solid var(--color-primary-dark); border-radius: var(--radius-md); color: #fff; background: var(--color-primary-dark); font-weight: 700; }
+.boton-principal:hover:not(:disabled) { background: #07532d; }
+button:disabled { cursor: not-allowed; opacity: .65; }
+.opcion-ruta { display: grid; gap: var(--space-2); }
+.opcion-ruta h3, .opcion-ruta button { margin: 0; }
+.opcion-ruta:has(button[aria-pressed="true"]) { border-color: var(--color-primary-dark); background: #f7fcf9; }
+.instrucciones-viaje ol { display: grid; gap: var(--space-3); margin: var(--space-3) 0 0; padding-left: var(--space-4); }
+.instrucciones-viaje li { padding-left: var(--space-2); }
+.instrucciones-viaje li::marker { color: var(--color-primary-dark); font-weight: 700; }
+.instrucciones-viaje li + li { margin: 0; }
+.paso__accion { color: var(--color-primary-dark); }
+.paso__detalles { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-2); }
+.paso__detalles span { padding: var(--space-1) var(--space-2); background: var(--color-bg-alt); border-radius: var(--radius-sm); font-size: var(--font-small); }
+.seguimiento { display: grid; gap: var(--space-3); }
+.seguimiento h3 { margin: 0; }
+.seguimiento__estado { display: grid; gap: var(--space-2); padding: var(--space-3); border-left: 4px solid var(--color-primary-dark); border-radius: var(--radius-sm); background: var(--color-primary-light); }
+.seguimiento__estado span { color: var(--color-primary-dark); font-weight: 600; }
+.seguimiento__datos { display: grid; gap: var(--space-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seguimiento__datos p { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-2); background: var(--color-bg-alt); border-radius: var(--radius-md); overflow-wrap: anywhere; }
+.seguimiento__datos strong, .mapa-leyenda { color: var(--color-text-muted); font-size: var(--font-small); }
+
+/* Páginas informativas */
+.informacion { max-width: none; }
+.informacion__grupo { display: grid; gap: var(--space-3); }
+.informacion__grupo h3 { padding-bottom: var(--space-2); border-bottom: 2px solid var(--color-primary-light); color: var(--color-primary-dark); font-family: var(--font-heading); font-size: 1.25rem; }
+.informacion__destacado, .informacion__nota { padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-primary-light); }
+.informacion__fuente { color: var(--color-text-muted); font-size: var(--font-small); overflow-wrap: anywhere; }
+.lista-informacion--tarjetas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--space-3); }
+.lista-informacion--tarjetas li { display: grid; align-content: start; gap: var(--space-2); background: var(--color-bg); box-shadow: var(--shadow-sm); }
+.lista-informacion--tarjetas li > strong { font-family: var(--font-heading); color: var(--color-text); }
+.informacion__valor { color: var(--color-primary-dark); font-size: 1.4rem; font-weight: 700; }
+.norma__consecuencia { padding: var(--space-2); border-left: 3px solid var(--color-warning); background: var(--color-bg-alt); font-size: var(--font-small); }
+
+@media (max-width: 639px) {
+  .intro { flex-direction: column; align-items: flex-start; }
+  .hero-foto { width: 100%; }
+}
+@media (min-width: 900px) {
+  .planeador { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .planeador__mapa { position: sticky; top: var(--space-3); min-height: var(--map-desktop-height); }
+  .mapa-vacio, .mapa-panel__contenido, .mapa-recorrido { min-height: var(--map-desktop-height); }
+  .enlace-mapa { display: none; }
+}
+@media (min-width: 1024px) {
+  .cabecera__contenido { flex-wrap: nowrap; }
+  .navegacion-secciones { order: initial; width: auto; justify-content: center; }
+  .cabecera__derecha { margin-left: 0; }
+}

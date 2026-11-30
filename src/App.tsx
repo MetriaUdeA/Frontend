@@ -7,7 +7,10 @@ import { almacenLocal, guardarIdioma, leerIdioma } from './idioma'
 import { TarifasHorarios } from './TarifasHorarios'
 import { Normas } from './Normas'
 import { MapaRed } from './MapaRed'
-import type { TarifaRuta } from './rutas'
+import type { Ruta, TarifaRuta } from './rutas'
+import type { EstadoViaje } from './seguimiento'
+import { MapaRecorrido } from './MapaRecorrido'
+import fotoMetro from './assets/metro-medellin.jpg'
 
 const textos = {
   es: {
@@ -17,7 +20,6 @@ const textos = {
     tituloFormulario: 'Planea tu recorrido', descripcion: 'Busca una estación, parada o dirección para comenzar.',
     origen: 'Origen', destino: 'Destino', origenEjemplo: '¿Desde dónde sales?', destinoEjemplo: '¿A dónde vas?',
     ayuda: 'Escribe al menos 3 caracteres para ver sugerencias.',
-    privacidad: 'Al buscar, el texto se envía a Photon para sugerir direcciones y lugares.',
     buscando: 'Buscando sugerencias…', sinResultados: 'No encontramos resultados. Revisa el texto e inténtalo de nuevo.',
     falloPhoton: 'Las sugerencias de direcciones no están disponibles por ahora.',
     sinLocales: 'No encontramos estaciones ni paradas locales.',
@@ -26,8 +28,10 @@ const textos = {
     seleccionado: 'Seleccionado', completo: '¡Tus lugares están listos!',
     completoAyuda: 'Guardamos tu selección en esta pantalla. El cálculo de rutas estará disponible en una próxima etapa.',
     pendiente: 'Selecciona un origen y un destino para continuar.',
+    mapaTitulo: 'Tu recorrido en el mapa', mapaAyuda: 'Selecciona origen y destino para visualizar tu recorrido.',
+    verMapa: 'Ver mapa', fotoAlt: 'Vista de Medellín y la vía del Metro', fotoCredito: 'Fotografía: Iván Erre Jota · Wikimedia Commons · imagen redimensionada',
     limite: 'Escribe hasta 200 caracteres y evita caracteres de control.',
-    pie: 'Metria · Prototipo académico', aviso: 'Información de la red del Metro de Medellín.',
+    pie: 'Metria', aviso: 'Información de la red del Metro de Medellín.',
     menu: 'Secciones', tarifasHorarios: 'Tarifas y horarios', normas: 'Normas', mapas: 'Mapas de la red',
   },
   en: {
@@ -37,7 +41,6 @@ const textos = {
     tituloFormulario: 'Plan your journey', descripcion: 'Search for a station, stop or address to get started.',
     origen: 'Origin', destino: 'Destination', origenEjemplo: 'Where are you starting?', destinoEjemplo: 'Where are you going?',
     ayuda: 'Enter at least 3 characters to see suggestions.',
-    privacidad: 'Your search text is sent to Photon to suggest addresses and places.',
     buscando: 'Searching for suggestions…', sinResultados: 'No results found. Check your search and try again.',
     falloPhoton: 'Address suggestions are temporarily unavailable.',
     sinLocales: 'No local stations or stops were found.',
@@ -46,8 +49,10 @@ const textos = {
     seleccionado: 'Selected', completo: 'Your places are ready!',
     completoAyuda: 'Your selection is kept on this screen. Route planning will be available in a later stage.',
     pendiente: 'Select an origin and destination to continue.',
+    mapaTitulo: 'Your journey on the map', mapaAyuda: 'Select an origin and destination to see your journey.',
+    verMapa: 'View map', fotoAlt: 'View of Medellín and the Metro tracks', fotoCredito: 'Photograph: Iván Erre Jota · Wikimedia Commons · resized image',
     limite: 'Enter up to 200 characters and avoid control characters.',
-    pie: 'Metria · Academic prototype', aviso: 'Medellín Metro network information.',
+    pie: 'Metria', aviso: 'Medellín Metro network information.',
     menu: 'Sections', tarifasHorarios: 'Fares and schedules', normas: 'Rules', mapas: 'Network maps',
   },
 } as const
@@ -174,6 +179,7 @@ function App() {
   const [destino, setDestino] = useState<Lugar | null>(null)
   const [seccion, setSeccion] = useState<'planeacion' | 'tarifas' | 'normas' | 'mapas'>('planeacion')
   const [tarifa, setTarifa] = useState<TarifaRuta | null>(null)
+  const [mapa, setMapa] = useState<{ ruta: Ruta, viaje: EstadoViaje | null } | null>(null)
   const t = textos[idioma]
 
   useEffect(() => { document.documentElement.lang = idioma; guardarIdioma(almacenLocal(), idioma) }, [idioma])
@@ -185,8 +191,13 @@ function App() {
           <span className="marca__simbolo" aria-hidden="true"><span /><span /><span /></span>
           <span><strong>metria<span className="marca__punto">.</span></strong><small>{t.subtituloMarca}</small></span>
         </a>
+        <nav className="navegacion-secciones" aria-label={t.menu}>
+          <button type="button" aria-pressed={seccion === 'planeacion'} onClick={() => setSeccion('planeacion')}>{t.navegacion}</button>
+          <button type="button" aria-pressed={seccion === 'tarifas'} onClick={() => setSeccion('tarifas')}>{t.tarifasHorarios}</button>
+          <button type="button" aria-pressed={seccion === 'normas'} onClick={() => setSeccion('normas')}>{t.normas}</button>
+          <button type="button" aria-pressed={seccion === 'mapas'} onClick={() => setSeccion('mapas')}>{t.mapas}</button>
+        </nav>
         <div className="cabecera__derecha">
-          <span className="navegacion-activa">{t.navegacion}</span>
           <label className="selector-idioma"><span className="sr-only">{t.idioma}</span>
             <select value={idioma} onChange={(evento) => setIdioma(evento.target.value as Idioma)}>
               <option value="es">ES</option><option value="en">EN</option>
@@ -196,12 +207,6 @@ function App() {
       </div>
     </header>
     <main>
-      <nav className="contenedor navegacion-secciones" aria-label={t.menu}>
-        <button type="button" aria-pressed={seccion === 'planeacion'} onClick={() => setSeccion('planeacion')}>{t.navegacion}</button>
-        <button type="button" aria-pressed={seccion === 'tarifas'} onClick={() => setSeccion('tarifas')}>{t.tarifasHorarios}</button>
-        <button type="button" aria-pressed={seccion === 'normas'} onClick={() => setSeccion('normas')}>{t.normas}</button>
-        <button type="button" aria-pressed={seccion === 'mapas'} onClick={() => setSeccion('mapas')}>{t.mapas}</button>
-      </nav>
       <div hidden={seccion !== 'planeacion'}>
       <section className="intro contenedor">
         <div className="intro__texto">
@@ -209,31 +214,33 @@ function App() {
           <h1>{t.titulo}</h1>
           <p>{t.introduccion}</p>
         </div>
-        <div className="diagrama" aria-hidden="true">
-          <span className="diagrama__nodo diagrama__nodo--uno" />
-          <span className="diagrama__nodo diagrama__nodo--dos" />
-          <span className="diagrama__nodo diagrama__nodo--tres" />
-          <span className="diagrama__nodo diagrama__nodo--cuatro" />
-          <span className="diagrama__nodo diagrama__nodo--cinco" />
-        </div>
+        <figure className="hero-foto">
+          <img src={fotoMetro} alt={t.fotoAlt} />
+          <figcaption><a href="https://commons.wikimedia.org/w/index.php?curid=21387713" target="_blank" rel="noreferrer">{t.fotoCredito}</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noreferrer">CC BY-SA 2.0</a></figcaption>
+        </figure>
       </section>
       <section className="zona-formulario">
-        <div className="contenedor">
-          <div className="tarjeta">
+        <div className="contenedor planeador">
+          <div className="tarjeta planeador__panel">
             <div className="tarjeta__encabezado">
               <span className="tarjeta__icono"><Icono tipo="destino" /></span>
               <div><h2>{t.tituloFormulario}</h2><p>{t.descripcion}</p></div>
             </div>
             <div className="campos">
               <CampoLugar etiqueta={t.origen} placeholder={t.origenEjemplo} tipo="origen" textos={t}
-                seleccionado={origen} alSeleccionar={(lugar) => { setTarifa(null); setOrigen(lugar) }} />
+                seleccionado={origen} alSeleccionar={(lugar) => { setMapa(null); setTarifa(null); setOrigen(lugar) }} />
               <CampoLugar etiqueta={t.destino} placeholder={t.destinoEjemplo} tipo="destino" textos={t}
-                seleccionado={destino} alSeleccionar={(lugar) => { setTarifa(null); setDestino(lugar) }} />
+                seleccionado={destino} alSeleccionar={(lugar) => { setMapa(null); setTarifa(null); setDestino(lugar) }} />
             </div>
-            <p className="privacidad">{t.privacidad}</p>
+            <a className="enlace-mapa" href="#mapa-recorrido">{t.verMapa}</a>
             {origen && destino
-              ? <ResultadosRutas key={JSON.stringify([origen, destino])} origen={origen} destino={destino} idioma={idioma} alCambiarTarifa={setTarifa} />
+              ? <ResultadosRutas key={JSON.stringify([origen, destino])} origen={origen} destino={destino} idioma={idioma} alCambiarTarifa={setTarifa} alCambiarMapa={setMapa} />
               : <div className="resumen" aria-live="polite"><p>{t.pendiente}</p></div>}
+          </div>
+          <div className="planeador__mapa" id="mapa-recorrido">
+            {mapa ? <div className="mapa-panel__contenido"><MapaRecorrido ruta={mapa.ruta} idioma={idioma}
+              vehiculos={mapa.viaje?.vehiculos} usuario={mapa.viaje?.posicionUsuario} asignadoId={mapa.viaje?.vehiculoAsignadoId} /></div>
+              : <div className="mapa-vacio"><span className="mapa-vacio__icono" aria-hidden="true"><Icono tipo="destino" /></span><h2>{t.mapaTitulo}</h2><p>{t.mapaAyuda}</p></div>}
           </div>
         </div>
       </section>

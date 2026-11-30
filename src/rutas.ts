@@ -28,6 +28,7 @@ export type PasoViaje = {
   descripcion: string
 }
 export type Ruta = TarifaRuta & {
+  claveRuta: string
   etiquetas: ('MAS_ECONOMICA' | 'MAS_RAPIDA' | 'MENOS_TRANSBORDOS')[]
   duracionMin: number
   transbordos: number

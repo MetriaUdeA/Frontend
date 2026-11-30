@@ -22,20 +22,25 @@ export function TarifasHorarios({ idioma, tarifa }: { idioma: Idioma, tarifa: Ta
   }, [idioma])
   return <section className="tarjeta informacion">
     <h2>{t.titulo}</h2>
-    {tarifa && <section><h3>{t.viaje}</h3><TarifaAproximada tarifa={tarifa} idioma={idioma} /></section>}
+    {tarifa && <section className="informacion__destacado"><h3>{t.viaje}</h3><TarifaAproximada tarifa={tarifa} idioma={idioma} /></section>}
     {!datos || datos.idioma !== idioma ? <p role="status">{t.cargando}</p>
       : !datos.tarifas || !datos.horarios ? <p role="alert" className="texto-error">{t.error}</p> : <>
-        <p>{t.nota}</p>
+        <p className="informacion__nota">{t.nota}</p>
+        <section className="informacion__grupo">
         <h3>{t.tarifas}</h3>
-        <p>{t.revisado}: {datos.tarifas.fechaRevision} · <a href={datos.tarifas.fuente} target="_blank" rel="noreferrer">{t.fuente}</a></p>
-        <ul className="lista-informacion">{datos.tarifas.entradas.map((entrada) => <li key={entrada.titulo}>
-          <strong>{entrada.titulo}: {new Intl.NumberFormat(idioma === 'es' ? 'es-CO' : 'en-US').format(entrada.valor ?? 0)} {entrada.moneda}</strong>
+        <p className="informacion__fuente">{t.revisado}: {datos.tarifas.fechaRevision} · <a href={datos.tarifas.fuente} target="_blank" rel="noreferrer">{t.fuente}</a></p>
+        <ul className="lista-informacion lista-informacion--tarjetas">{datos.tarifas.entradas.map((entrada) => <li key={entrada.titulo}>
+          <strong>{entrada.titulo}</strong>
+          {entrada.valor != null && <span className="informacion__valor">{new Intl.NumberFormat(idioma === 'es' ? 'es-CO' : 'en-US').format(entrada.valor)} {entrada.moneda}</span>}
           <p>{entrada.detalle}</p>
         </li>)}</ul>
+        </section>
+        <section className="informacion__grupo">
         <h3>{t.horarios}</h3>
-        <p>{t.revisado}: {datos.horarios.fechaRevision} · <a href={datos.horarios.fuente} target="_blank" rel="noreferrer">{t.fuente}</a></p>
-        <ul className="lista-informacion">{datos.horarios.entradas.map((entrada) => <li key={entrada.titulo}><strong>{entrada.titulo}</strong><p>{entrada.detalle}</p></li>)}</ul>
+        <p className="informacion__fuente">{t.revisado}: {datos.horarios.fechaRevision} · <a href={datos.horarios.fuente} target="_blank" rel="noreferrer">{t.fuente}</a></p>
+        <ul className="lista-informacion lista-informacion--tarjetas">{datos.horarios.entradas.map((entrada) => <li key={entrada.titulo}><strong>{entrada.titulo}</strong><p>{entrada.detalle}</p></li>)}</ul>
         <a href="https://www.metrodemedellin.gov.co/usuarios/sistema-integrado/" target="_blank" rel="noreferrer">{t.estacion}</a>
+        </section>
       </>}
   </section>
 }

@@ -9,7 +9,7 @@ export function MapaRed({ idioma }: { idioma: Idioma }) {
   const t = textos[idioma]
   const enlace = 'https://www.metrodemedellin.gov.co/usuarios/sistema-integrado/#mapas'
   return <section className="tarjeta informacion"><h2>{t.titulo}</h2><p>{t.nota}</p><p>{t.ayuda}</p>
-    <ul><li><a href={enlace} target="_blank" rel="noreferrer">{t.ciudad}</a></li>
+    <ul className="lista-informacion lista-informacion--tarjetas"><li><a href={enlace} target="_blank" rel="noreferrer">{t.ciudad}</a></li>
       <li><a href={enlace} target="_blank" rel="noreferrer">{t.esquema}</a></li></ul>
   </section>
 }

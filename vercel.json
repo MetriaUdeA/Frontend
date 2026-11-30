@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://metriabackend.onrender.com/api/:path*"
+    }
+  ]
+}
